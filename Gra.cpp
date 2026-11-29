@@ -1,5 +1,3 @@
-// techniczna część gry, zarżdzająca wszystkim
-
 #include "Gra.hpp"
 #include <algorithm>
 #include <optional>
@@ -10,13 +8,31 @@ Gra::Gra()
               static_cast<float>(SZEROKOSC_OKNA))
 {
     m_okno.setFramerateLimit(60);
+    stworzWrogow();
 }
 
-void Gra::uruchom() // startuje wszystko
+void Gra::stworzWrogow()
+{
+    float szerokoscSiatki = (LICZBA_KOLUMN - 1) * ODSTEP + 40.f;
+    float startX = (SZEROKOSC_OKNA - szerokoscSiatki) / 2.f;
+    float startY = 50.f;
+
+    for (int rzad = 0; rzad < LICZBA_RZEDOW; rzad++)
+    {
+        for (int kolumna = 0; kolumna < LICZBA_KOLUMN; kolumna++)
+        {
+            m_wrogowie.emplace_back(
+                sf::Vector2f(startX + kolumna * ODSTEP, startY + rzad * 50.f));
+        }
+    }
+}
+
+void Gra::uruchom()
 {
     sf::Clock zegar;
     while (m_okno.isOpen())
     {
+        
         float dt = std::min(zegar.restart().asSeconds(), 0.05f);
 
         obsluzZdarzenia();
@@ -25,7 +41,7 @@ void Gra::uruchom() // startuje wszystko
     }
 }
 
-void Gra::obsluzZdarzenia() //klawisze i zmisny
+void Gra::obsluzZdarzenia()
 {
     while (const std::optional zdarzenie = m_okno.pollEvent())
     {
@@ -50,14 +66,43 @@ void Gra::obsluzZdarzenia() //klawisze i zmisny
     m_gracz.ustawKierunek(kierunek);
 }
 
-void Gra::aktualizuj(float dt) //zmiana pozycji statku
+void Gra::aktualizuj(float dt)
 {
     m_gracz.aktualizuj(dt);
+    aktualizujWrogow(dt);
 }
 
-void Gra::rysuj() //okno
+void Gra::aktualizujWrogow(float dt)
+{
+    bool dotknietoKrawedzi = false;
+
+    for (Wrog& wrog : m_wrogowie)
+    {
+        wrog.przesun(m_kierunekWrogow * PREDKOSC_WROGOW * dt, 0.f);
+
+        sf::FloatRect granice = wrog.pobierzGranice();
+        bool lewaKrawedz = granice.position.x < 0.f && m_kierunekWrogow < 0;
+        bool prawaKrawedz =
+            granice.position.x + granice.size.x > static_cast<float>(SZEROKOSC_OKNA)
+            && m_kierunekWrogow > 0;
+
+        if (lewaKrawedz || prawaKrawedz)
+            dotknietoKrawedzi = true;
+    }
+
+    if (dotknietoKrawedzi)
+    {
+        m_kierunekWrogow = -m_kierunekWrogow;
+        for (Wrog& wrog : m_wrogowie)
+            wrog.przesun(0.f, KROK_W_DOL);
+    }
+}
+
+void Gra::rysuj()
 {
     m_okno.clear(sf::Color::Black);
     m_gracz.rysuj(m_okno);
+    for (const Wrog& wrog : m_wrogowie)
+        wrog.rysuj(m_okno);
     m_okno.display();
 }
