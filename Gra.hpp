@@ -30,5 +30,6 @@ private:
     sf::RenderWindow m_okno;
     Gracz m_gracz;
     std::vector<Wrog> m_wrogowie;
+    std::vector<Pocisk> m_pociski;
     int m_kierunekWrogow = 1; 
 };
