@@ -1,13 +1,12 @@
 #include "Gra.hpp"
+#include "ZapisGry.hpp"
+#include "Gracz.hpp"
 #include <algorithm>
-#include <optional>
 
 Gra::Gra()
-    : m_okno(sf::VideoMode({SZEROKOSC_OKNA, WYSOKOSC_OKNA}), "Space Invaders"),
-      m_gracz({SZEROKOSC_OKNA / 2.f - 25.f, WYSOKOSC_OKNA - 60.f},
+    : m_gracz({SZEROKOSC_OKNA / 2.f - 25.f, WYSOKOSC_OKNA - 60.f},
               static_cast<float>(SZEROKOSC_OKNA))
 {
-    m_okno.setFramerateLimit(60);
     stworzWrogow();
 }
 
@@ -27,33 +26,8 @@ void Gra::stworzWrogow()
     }
 }
 
-void Gra::uruchom()
+void Gra::obsluzKlawiature()
 {
-    sf::Clock zegar;
-    while (m_okno.isOpen())
-    {
-        float dt = std::min(zegar.restart().asSeconds(), 0.05f);
-
-        obsluzZdarzenia();
-        aktualizuj(dt);
-        rysuj();
-    }
-}
-
-void Gra::obsluzZdarzenia()
-{
-    while (const std::optional zdarzenie = m_okno.pollEvent())
-    {
-        if (zdarzenie->is<sf::Event::Closed>())
-            m_okno.close();
-
-        if (const auto* klawisz = zdarzenie->getIf<sf::Event::KeyPressed>())
-        {
-            if (klawisz->scancode == sf::Keyboard::Scancode::Escape)
-                m_okno.close();
-        }
-    }
-
     int kierunek = 0;
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
@@ -86,6 +60,7 @@ void Gra::aktualizuj(float dt)
 {
     m_czasDoStrzalu -= dt;
 
+    obsluzKlawiature();
     m_gracz.aktualizuj(dt);
     aktualizujWrogow(dt);
     aktualizujPociski(dt);
@@ -133,6 +108,7 @@ void Gra::aktualizujPociski(float dt)
             {
                 m_wrogowie.erase(it);
                 pocisk.dezaktywuj();
+                m_punkty += PUNKTY_ZA_WROGA;
                 break;
             }
         }
@@ -144,13 +120,59 @@ void Gra::aktualizujPociski(float dt)
         m_pociski.end());
 }
 
-void Gra::rysuj()
+void Gra::rysuj(sf::RenderTarget& cel) const
 {
-    m_okno.clear(sf::Color::Black);
-    m_gracz.rysuj(m_okno);
+    m_gracz.rysuj(cel);
     for (const Wrog& wrog : m_wrogowie)
-        wrog.rysuj(m_okno);
+        wrog.rysuj(cel);
     for (const Pocisk& pocisk : m_pociski)
-        pocisk.rysuj(m_okno);
-    m_okno.display();
+        pocisk.rysuj(cel);
 }
+
+bool Gra::zapisz(const std::string& nazwaPliku) const
+{
+    ZapisGry zapis;
+    zapis.przechwyc(m_gracz, m_wrogowie, m_pociski, m_kierunekWrogow, m_punkty);
+    return zapis.zapiszDoPliku(nazwaPliku);
+}
+
+bool Gra::wczytaj(const std::string& nazwaPliku)
+{
+    ZapisGry zapis;
+    if (!zapis.wczytajZPliku(nazwaPliku))
+        return false;
+
+    zapis.zastosuj(m_gracz, m_wrogowie, m_pociski, m_kierunekWrogow, m_punkty);
+    m_czasDoStrzalu = 0.f;
+    return true;
+}
+
+int Gra::pobierzPunkty() const { return m_punkty; }
+
+bool Gra::czyWygrana() const
+{
+    return m_wrogowie.empty();
+}
+
+bool Gra::czyPrzegrana() const
+{
+    float gornaKrawedzGracza = m_gracz.pobierzPozycje().y;
+    for (const Wrog& wrog : m_wrogowie)
+    {
+        sf::FloatRect granice = wrog.pobierzGranice();
+        if (granice.position.y + granice.size.y >= gornaKrawedzGracza)
+            return true;
+    }
+    return false;
+}
+
+void Gra::nastepnyPoziom()
+{
+    m_poziom++;
+    m_pociski.clear();
+    m_wrogowie.clear();
+    m_kierunekWrogow = 1;
+    stworzWrogow();
+}
+
+int Gra::pobierzPoziom() const { return m_poziom; }

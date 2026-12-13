@@ -1,5 +1,7 @@
+#pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <string>
 #include "Gracz.hpp"
 #include "Wrog.hpp"
 #include "Pocisk.hpp"
@@ -8,17 +10,24 @@ class Gra
 {
 public:
     Gra();
-    void uruchom(); 
+    void aktualizuj(float dt);
+    void rysuj(sf::RenderTarget& cel) const;
+    bool zapisz(const std::string& nazwaPliku) const;
+    bool wczytaj(const std::string& nazwaPliku);
+    int pobierzPunkty() const;
+    bool czyWygrana() const;
+    bool czyPrzegrana() const;
+    void nastepnyPoziom();
+    int pobierzPoziom() const;
 
 private:
-    void obsluzZdarzenia();
-    void aktualizuj(float dt);
-    void rysuj();
-
+    void obsluzKlawiature();
     void stworzWrogow();                 
     void aktualizujWrogow(float dt);     
     void strzel();   
     void aktualizujPociski(float dt);
+    
+    static constexpr int PUNKTY_ZA_WROGA = 10;
 
     static constexpr unsigned SZEROKOSC_OKNA = 800;
     static constexpr unsigned WYSOKOSC_OKNA = 600;
@@ -31,10 +40,11 @@ private:
 
     static constexpr float CZAS_MIEDZY_STRZALAMI = 0.4f;
 
-    sf::RenderWindow m_okno;
     Gracz m_gracz;
     std::vector<Wrog> m_wrogowie;
     std::vector<Pocisk> m_pociski;
     int m_kierunekWrogow = 1; 
+    int m_punkty = 0;
+    int m_poziom = 1;
     float m_czasDoStrzalu = 0.f;
 };

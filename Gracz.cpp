@@ -30,6 +30,12 @@ void Gracz::rysuj(sf::RenderTarget& cel) const
     cel.draw(ksztalt);
 }
 
+void Gracz::ustawPozycje(sf::Vector2f pozycja)
+{
+    m_pozycja = pozycja;
+    m_pozycja.x = std::clamp(m_pozycja.x, 0.f, m_szerokoscPlanszy - m_rozmiar.x);
+}
+
 sf::Vector2f Gracz::pobierzPozycje() const { return m_pozycja; }
 sf::Vector2f Gracz::pobierzRozmiar() const { return m_rozmiar; }
 float Gracz::pobierzPredkosc() const { return PREDKOSC; }
@@ -39,6 +45,3 @@ sf::FloatRect Gracz::pobierzGranice() const
     return sf::FloatRect(m_pozycja, m_rozmiar);
 }
 
-
-
-// test commit 2

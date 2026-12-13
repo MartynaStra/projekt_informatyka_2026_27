@@ -1,5 +1,5 @@
 // Deklaracja statku 
-
+#pragma once
 #include <SFML/Graphics.hpp>
 
 class Gracz
@@ -18,11 +18,11 @@ public:
     void rysuj(sf::RenderTarget& cel) const; //rysuje statek
 
     void ustawKierunek(int kierunek);       // -1 = lewo, 0= stoi, 1 = prawo
+    void ustawPozycje(sf::Vector2f pozycja);
 
     sf::Vector2f pobierzPozycje() const;
     sf::Vector2f pobierzRozmiar() const;
     sf::FloatRect pobierzGranice() const;  
     float pobierzPredkosc() const;
-
 
 };

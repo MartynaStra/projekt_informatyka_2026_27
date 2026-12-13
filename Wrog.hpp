@@ -1,5 +1,5 @@
 // Deklaracja klasy Wrog
-
+#pragma once
 #include <SFML/Graphics.hpp>
 
 class Wrog
