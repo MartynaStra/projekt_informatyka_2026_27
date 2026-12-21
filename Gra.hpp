@@ -26,17 +26,25 @@ private:
     void aktualizujWrogow(float dt);     
     void strzel();   
     void aktualizujPociski(float dt);
+    void sprawdzDotkniecia();
+    int liczbaRzedow() const;
+    float predkoscWrogow() const;
     
     static constexpr int PUNKTY_ZA_WROGA = 10;
+    static constexpr int KARA_ZA_DOTKNIECIE = 20;
+    static constexpr float LINIA_PRZEGRANEJ = 570.f;
 
     static constexpr unsigned SZEROKOSC_OKNA = 800;
     static constexpr unsigned WYSOKOSC_OKNA = 600;
 
     static constexpr int LICZBA_KOLUMN = 8;
-    static constexpr int LICZBA_RZEDOW = 4;
     static constexpr float ODSTEP = 60.f;           
-    static constexpr float PREDKOSC_WROGOW = 80.f; 
-    static constexpr float KROK_W_DOL = 20.f;       
+    static constexpr float KROK_W_DOL = 20.f;  
+    static constexpr int POCZATKOWE_RZEDY = 4;
+    static constexpr int MAKS_RZEDOW = 8;
+    static constexpr float PREDKOSC_START = 80.f;
+    static constexpr float PRZYROST_PREDKOSCI = 10.f;
+    static constexpr float MAKS_PREDKOSC = 400.f;     
 
     static constexpr float CZAS_MIEDZY_STRZALAMI = 0.4f;
 

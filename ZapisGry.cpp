@@ -28,11 +28,12 @@ namespace
 }
 
 void ZapisGry::przechwyc(const Gracz& gracz, const std::vector<Wrog>& wrogowie, const std::vector<Pocisk>& pociski,
-                         int kierunekWrogow, int punkty)
+                         int kierunekWrogow, int punkty, int poziom)
 {
     m_pozycjaGracza = gracz.pobierzPozycje();
     m_kierunekWrogow = kierunekWrogow;
     m_punkty = punkty;
+    m_poziom = poziom;
 
     m_pozycjeWrogow.clear();
     for (const Wrog& wrog : wrogowie)
@@ -44,11 +45,12 @@ void ZapisGry::przechwyc(const Gracz& gracz, const std::vector<Wrog>& wrogowie, 
 }
 
 void ZapisGry::zastosuj(Gracz& gracz, std::vector<Wrog>& wrogowie, std::vector<Pocisk>& pociski,
-                        int& kierunekWrogow, int& punkty) const
+                        int& kierunekWrogow, int& punkty, int& poziom) const
 {
     gracz.ustawPozycje(m_pozycjaGracza);
     kierunekWrogow = m_kierunekWrogow;
     punkty = m_punkty;
+    poziom = m_poziom;
 
     wrogowie.clear();
     for (const sf::Vector2f& pozycja : m_pozycjeWrogow)
@@ -68,6 +70,7 @@ bool ZapisGry::zapiszDoPliku(const std::string& nazwaPliku) const
     plik << "GRACZ " << m_pozycjaGracza.x << " " << m_pozycjaGracza.y << "\n";
     plik << "KIERUNEK_WROGOW " << m_kierunekWrogow << "\n";
     plik << "PUNKTY " << m_punkty << "\n";
+    plik << "POZIOM " << m_poziom << "\n";
 
     plik << "WROGOWIE " << m_pozycjeWrogow.size() << "\n";
     for (const sf::Vector2f& pozycja : m_pozycjeWrogow)
@@ -90,6 +93,7 @@ bool ZapisGry::wczytajZPliku(const std::string& nazwaPliku)
     sf::Vector2f pozycjaGracza;
     int kierunek = 0;
     int punkty = 0;
+    int poziom = 1;
 
     if (!(plik >> etykieta >> pozycjaGracza.x >> pozycjaGracza.y) || etykieta != "GRACZ")
         return false;
@@ -98,6 +102,8 @@ bool ZapisGry::wczytajZPliku(const std::string& nazwaPliku)
     if (kierunek != 1 && kierunek != -1)
         return false;
     if (!(plik >> etykieta >> punkty) || etykieta != "PUNKTY" || punkty < 0)
+        return false;
+    if (!(plik >> etykieta >> poziom) || etykieta != "POZIOM" || poziom < 1)
         return false;
 
     std::vector<sf::Vector2f> wrogowie;
@@ -112,5 +118,6 @@ bool ZapisGry::wczytajZPliku(const std::string& nazwaPliku)
     m_pozycjeWrogow = wrogowie;
     m_pozycjePociskow = pociski;
     m_punkty = punkty;
+    m_poziom = poziom;
     return true;
 }
